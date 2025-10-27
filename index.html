@@ -52,6 +52,11 @@
                     <div class="product-info">
                         <h3 class="product-title">Sneaker Air Max</h3>
                         <p class="product-price">120 €</p>
+                        <body>
+  <h1>Produit X - 1500 FCFA</h1>
+  <button onclick="payWithFlutterwave()">Payer maintenant</button>
+</body>
+
                     </div>
                 </div>
                   <!-- Produit 1 -->
@@ -261,6 +266,7 @@
                     <div class="product-info">
                         <h3 class="product-title">Sneaker Air Max</h3>
                         <p class="product-price">120 €</p>
+                        
                     </div>
                 </div>
                  <div class="product-card">
@@ -352,5 +358,40 @@
 
 
     <script src="script.js"></script>
+
+    <script src="https://checkout.flutterwave.com/v3.js"></script>
+<script>
+function payWithFlutterwave() {
+    FlutterwaveCheckout({
+        public_key: "FLWPUBK_TEST-xxxxxxxxxxxxxxxxx-X", // votre clé test
+        tx_ref: "BM_" + Date.now(),
+        amount: 1500,
+        currency: "XOF",
+        payment_options: "card, mobilemoneyxof",
+        customer: {
+            email: "client@example.com",
+            phone_number: "77XXXXXXXX",
+            name: "Nom Client",
+        },
+        callback: function(response) {
+            // Appelle la fonction backend serverless pour vérifier le paiement
+            fetch("/.netlify/functions/verify-payment?transaction_id=" + response.transaction_id)
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === "success") {
+                        window.location.href = "/success.html";
+                    } else {
+                        window.location.href = "/failed.html";
+                    }
+                });
+        },
+        onclose: function() {
+            alert("Vous avez fermé le paiement.");
+        }
+    });
+}
+</script>
+
+    
 </body>
 </html>
